@@ -163,10 +163,70 @@ button {
   color: #cbb89d;
 }
 
-/* Chapter Notebook Tabs */
+/* Chapter Notebook Tabs (2-Chapter Switcher + Active Chapter Puzzles) */
+.chapter-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.38rem;
+}
+
+.chapter-group-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+  padding: 0.18rem;
+  border-radius: 999px;
+  background: rgba(15, 9, 6, 0.72);
+  border: 1px solid rgba(201, 154, 62, 0.32);
+}
+
+.chapter-group-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.22rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #ccb89a;
+  font-family: var(--font-serif);
+  font-size: 0.75rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.chapter-group-btn:hover {
+  color: #fff6e0;
+  background: rgba(201, 154, 62, 0.16);
+}
+
+.chapter-group-btn[aria-selected="true"] {
+  background: linear-gradient(135deg, rgba(201, 154, 62, 0.32), rgba(159, 29, 39, 0.42));
+  border-color: var(--brass);
+  color: var(--brass-bright);
+}
+
+.chapter-group-count {
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 900;
+  padding: 0.04rem 0.38rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.32);
+  color: #efd07e;
+}
+
+.chapter-group-btn.is-complete .chapter-group-count {
+  background: rgba(31, 109, 76, 0.75);
+  color: #d1fae5;
+}
+
 .chapter-list {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 0.35rem;
   list-style: none;
   margin: 0;
@@ -763,6 +823,24 @@ button {
   background: linear-gradient(135deg, #b91c1c, #7f1d1d 55%, #b45309 100%);
   border-color: var(--brass-bright);
   box-shadow: 0 4px 16px rgba(185, 28, 28, 0.48);
+}
+
+.eve-level-badge--4 {
+  background: linear-gradient(135deg, #0f766e, #1e3a8a);
+  border-color: #67e8f9;
+  box-shadow: 0 4px 16px rgba(15, 118, 110, 0.45);
+}
+
+.eve-level-badge--5 {
+  background: linear-gradient(135deg, #312e81, #581c87 60%, #9f1239 100%);
+  border-color: #f0abfc;
+  box-shadow: 0 4px 16px rgba(88, 28, 135, 0.5);
+}
+
+.eve-level-badge--6 {
+  background: linear-gradient(135deg, #1c1917 0%, #991b1b 52%, #b45309 100%);
+  border-color: #fde047;
+  box-shadow: 0 4px 18px rgba(202, 138, 4, 0.55);
 }
 
 .eve-level-num {

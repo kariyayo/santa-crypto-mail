@@ -1,4 +1,4 @@
-import { PROLOGUE_SCENES, PUZZLE_ORDER, PUZZLES, simulateStrategy } from './puzzles.js';
+import { CHAPTERS, PROLOGUE_SCENES, PUZZLE_ORDER, PUZZLES, simulateStrategy } from './puzzles.js';
 import { sfx } from './sfx.js';
 import { bgm } from './bgm.js';
 
@@ -66,7 +66,8 @@ const PORTRAITS = {
    ========================================================================== */
 
 const state = {
-  chapter: 'prologue', // 'prologue' | 'p1' | 'p2' | 'p3' | 'p4'
+  activeGroup: 'ch1', // 'ch1' | 'ch2'
+  chapter: 'prologue', // 'prologue' | 'p1'..'p9'
   view: 'story', // 'story' | 'intro-banner' | 'desk' | 'theater'
 
   // Story playback cursor
@@ -77,10 +78,10 @@ const state = {
   // Global earned coins
   totalCoins: 0,
 
-  // Per-puzzle persistent progress
+  // Per-puzzle persistent progress (p1..p9)
   solvedPuzzles: new Set(),
-  puzzleCoins: { p1: 30, p2: 40, p3: 50, p4: 60 },
-  unlockedHints: { p1: new Set(), p2: new Set(), p3: new Set(), p4: new Set() },
+  puzzleCoins: Object.fromEntries(PUZZLE_ORDER.map((id) => [id, PUZZLES[id].maxCoins])),
+  unlockedHints: Object.fromEntries(PUZZLE_ORDER.map((id) => [id, new Set()])),
   activeHintIdx: null,
   pendingHintIdx: null,
 
@@ -105,7 +106,10 @@ const state = {
 const dom = {
   announcer: document.getElementById('sr-announcer'),
   snowCanvas: document.getElementById('snow-canvas'),
-  chapterTabs: document.querySelectorAll('.chapter-tab[data-chapter]'),
+  chapterGroupBtns: document.querySelectorAll('.chapter-group-btn[data-group]'),
+  chapterList: document.getElementById('chapter-list'),
+  countCh1: document.getElementById('count-ch1'),
+  countCh2: document.getElementById('count-ch2'),
   totalCoins: document.getElementById('total-coins'),
   btnBgm: document.getElementById('btn-bgm'),
   btnSfx: document.getElementById('btn-sfx'),
@@ -215,13 +219,44 @@ function showView(viewName) {
   dom.viewTheater.hidden = viewName !== 'theater';
 }
 
+function getGroupForItem(itemId) {
+  const found = CHAPTERS.find((g) => g.items.some((it) => it.id === itemId));
+  return found ? found.id : 'ch1';
+}
+
 function renderHeaderStats() {
   dom.totalCoins.textContent = String(state.totalCoins);
-  dom.chapterTabs.forEach((tab) => {
-    const ch = tab.dataset.chapter;
-    if (ch === state.chapter) tab.setAttribute('aria-current', 'step');
-    else tab.removeAttribute('aria-current');
-    tab.classList.toggle('is-solved', state.solvedPuzzles.has(ch));
+
+  CHAPTERS.forEach((group) => {
+    const solvedCount = group.puzzleIds.filter((id) => state.solvedPuzzles.has(id)).length;
+    const totalCount = group.puzzleIds.length;
+    const countEl = group.id === 'ch1' ? dom.countCh1 : dom.countCh2;
+    if (countEl) countEl.textContent = `${solvedCount}/${totalCount}`;
+
+    const btn = Array.from(dom.chapterGroupBtns).find((b) => b.dataset.group === group.id);
+    if (btn) {
+      btn.setAttribute('aria-selected', String(group.id === state.activeGroup));
+      btn.classList.toggle('is-complete', solvedCount === totalCount);
+    }
+  });
+
+  const activeChapterDef = CHAPTERS.find((g) => g.id === state.activeGroup) || CHAPTERS[0];
+  dom.chapterList.replaceChildren();
+  activeChapterDef.items.forEach((item) => {
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `chapter-tab${state.solvedPuzzles.has(item.id) ? ' is-solved' : ''}`;
+    btn.dataset.chapter = item.id;
+    if (item.id === state.chapter) btn.setAttribute('aria-current', 'step');
+    btn.innerHTML = `<span class="chapter-num">${item.num}</span><span class="chapter-name">${item.name}</span>`;
+    btn.addEventListener('click', () => {
+      sfx.click();
+      if (item.id === 'prologue') openPrologue();
+      else enterPuzzle(item.id, { showStory: true, showBanner: true });
+    });
+    li.append(btn);
+    dom.chapterList.append(li);
   });
 }
 
@@ -265,6 +300,7 @@ function renderStoryLine() {
 }
 
 function openPrologue() {
+  state.activeGroup = 'ch1';
   state.chapter = 'prologue';
   renderHeaderStats();
   openStory({
@@ -283,6 +319,7 @@ function enterPuzzle(puzzleId, { showStory = true, showBanner = true } = {}) {
   const puzzle = PUZZLES[puzzleId];
   if (!puzzle) return;
 
+  state.activeGroup = getGroupForItem(puzzleId);
   state.chapter = puzzleId;
   state.activeHintIdx = null;
   state.timeline = Array(puzzle.slots).fill(null);
@@ -400,6 +437,23 @@ function renderDynamicHouseKeys(puzzle, placedSet) {
     if (placedSet.has('ca_cert_pub')) santaAdded.push('+ 📜 証明書付き公開鍵');
     if (placedSet.has('mail_cert_pub')) childAdded.push('+ 📜 証明書付き公開鍵');
     else if (placedSet.has('mail_raw_pub')) childAdded.push('+ 🔒 届いた公開鍵');
+  } else if (puzzle.id === 'p5') {
+    if (placedSet.has('gen_session_key')) childAdded.push('+ 🎲 セッション鍵');
+    if (placedSet.has('dec_session_priv')) santaAdded.push('+ 🎲 セッション鍵');
+  } else if (puzzle.id === 'p6') {
+    if (placedSet.has('add_nonce_inside')) childAdded.push('+ 🎲 ノンス #8391');
+  } else if (puzzle.id === 'p7') {
+    if (placedSet.has('ecdhe_exchange')) {
+      childAdded.push('+ 🔄 一時共通鍵');
+      santaAdded.push('+ 🔄 一時共通鍵');
+    }
+  } else if (puzzle.id === 'p8') {
+    if (placedSet.has('ca_client_cert')) childAdded.push('+ 📜 クライアント証明書');
+    if (placedSet.has('send_client_cert')) santaAdded.push('+ 📜 クライアント証明書');
+  } else if (puzzle.id === 'p9') {
+    if (placedSet.has('revoke_old_cert')) santaAdded.push('+ 🚫 旧証明書失効済');
+    if (placedSet.has('issue_new_cert')) santaAdded.push('+ ✨ 新鍵ペア＆新証明書');
+    if (placedSet.has('mail_new_cert')) childAdded.push('+ 📜 新証明書付き公開鍵');
   }
 
   renderMapKeyTags(dom.handChildKeys, puzzle.initialMap.childKeys, childAdded);
@@ -1208,13 +1262,17 @@ function bindEvents() {
     if (next) sfx.click();
   });
 
-  // Chapter navigation pills
-  dom.chapterTabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
+  // Chapter group switcher (第1章 / 第2章)
+  dom.chapterGroupBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const groupId = btn.dataset.group;
+      if (!groupId || groupId === state.activeGroup) return;
       sfx.click();
-      const ch = tab.dataset.chapter;
-      if (ch === 'prologue') openPrologue();
-      else enterPuzzle(ch, { showStory: true, showBanner: true });
+      state.activeGroup = groupId;
+      const group = CHAPTERS.find((g) => g.id === groupId);
+      const firstUnsolved = group?.puzzleIds.find((id) => !state.solvedPuzzles.has(id));
+      const targetId = firstUnsolved || group?.puzzleIds[0] || 'p1';
+      enterPuzzle(targetId, { showStory: true, showBanner: true });
     });
   });
 

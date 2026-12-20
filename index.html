@@ -34,38 +34,19 @@
       </div>
 
       <nav class="chapter-nav" aria-label="ナゾ手帳">
-        <ul class="chapter-list" role="list">
-          <li>
-            <button type="button" class="chapter-tab" data-chapter="prologue">
-              <span class="chapter-num">序章</span>
-              <span class="chapter-name">怪事件</span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="chapter-tab" data-chapter="p1">
-              <span class="chapter-num">001</span>
-              <span class="chapter-name">共通鍵</span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="chapter-tab" data-chapter="p2">
-              <span class="chapter-num">002</span>
-              <span class="chapter-name">公開鍵</span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="chapter-tab" data-chapter="p3">
-              <span class="chapter-num">003</span>
-              <span class="chapter-name">署名</span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="chapter-tab" data-chapter="p4">
-              <span class="chapter-num">004</span>
-              <span class="chapter-name">証明書</span>
-            </button>
-          </li>
-        </ul>
+        <div class="chapter-group-bar" role="tablist" aria-label="章の切り替え">
+          <button type="button" class="chapter-group-btn" data-group="ch1" role="tab" aria-selected="true">
+            <span aria-hidden="true">📖</span>
+            <span>第1章：暗号のきほん</span>
+            <span class="chapter-group-count" id="count-ch1">0/4</span>
+          </button>
+          <button type="button" class="chapter-group-btn" data-group="ch2" role="tab" aria-selected="false">
+            <span aria-hidden="true">✨</span>
+            <span>第2章：発展セキュリティ</span>
+            <span class="chapter-group-count" id="count-ch2">0/5</span>
+          </button>
+        </div>
+        <ul id="chapter-list" class="chapter-list" role="list"></ul>
       </nav>
 
       <div class="header-status">
