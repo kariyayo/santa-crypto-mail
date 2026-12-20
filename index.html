@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>サンタへの暗号ミステリー 〜雪夜の暗号書簡〜</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link visually-hidden" href="#book-stage">メイン画面へスキップ</a>
+
+  <!-- Gentle Background Snowfall (1x lightweight canvas) -->
+  <canvas id="snow-canvas" class="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- Live Screen-Reader Announcer -->
+  <div id="sr-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <div class="desk-shell">
+    <!-- Top Antique Brass & Leather Header -->
+    <header class="book-header">
+      <div class="book-brand">
+        <span class="brand-crest" aria-hidden="true">
+          <svg viewBox="0 0 48 48" class="santa-hat-svg" aria-hidden="true">
+            <path d="M9 32 C12 12, 31 8, 39 22 L34 29 L11 32 Z" fill="#d62834"/>
+            <path d="M13 30 C16 17, 29 14, 35 23" fill="none" stroke="#ff707a" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+            <rect x="7" y="29" width="30" height="8" rx="4" fill="#fffaf0"/>
+            <circle cx="40" cy="23" r="5" fill="#fffaf0"/>
+          </svg>
+        </span>
+        <div class="brand-titles">
+          <h1>サンタへの暗号ミステリー</h1>
+          <p class="brand-sub">〜 雪夜の暗号書簡 〜</p>
+        </div>
+      </div>
+
+      <nav class="chapter-nav" aria-label="ナゾ手帳">
+        <ul class="chapter-list" role="list">
+          <li>
+            <button type="button" class="chapter-tab" data-chapter="prologue">
+              <span class="chapter-num">序章</span>
+              <span class="chapter-name">怪事件</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="chapter-tab" data-chapter="p1">
+              <span class="chapter-num">001</span>
+              <span class="chapter-name">共通鍵</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="chapter-tab" data-chapter="p2">
+              <span class="chapter-num">002</span>
+              <span class="chapter-name">公開鍵</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="chapter-tab" data-chapter="p3">
+              <span class="chapter-num">003</span>
+              <span class="chapter-name">署名</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="chapter-tab" data-chapter="p4">
+              <span class="chapter-num">004</span>
+              <span class="chapter-name">証明書</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="header-status">
+        <div class="stat-pill stat-pill--coin-score" aria-label="獲得コイン">
+          <span aria-hidden="true">🪙</span>
+          <strong id="total-coins">0</strong>
+          <span class="stat-unit">コイン</span>
+        </div>
+        <button type="button" id="btn-bgm" class="audio-btn" aria-pressed="true" aria-label="BGMオン">
+          <span class="audio-glyph" aria-hidden="true">🔔</span>
+          <span>BGM</span>
+        </button>
+        <button type="button" id="btn-sfx" class="audio-btn" aria-pressed="true" aria-label="効果音オン">
+          <span class="audio-glyph" aria-hidden="true">🔊</span>
+          <span>効果音</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Open Storybook Frame -->
+    <main id="book-stage" class="storybook-frame">
+      <div class="storybook-inner">
+        <!-- Corner Filigree Accents -->
+        <span class="corner-ornament corner-ornament--tl" aria-hidden="true">❧</span>
+        <span class="corner-ornament corner-ornament--tr" aria-hidden="true">❧</span>
+        <span class="corner-ornament corner-ornament--bl" aria-hidden="true">❧</span>
+        <span class="corner-ornament corner-ornament--br" aria-hidden="true">❧</span>
+
+        <!-- ============================================================
+             VIEW 1: STORY DIALOGUE SCENE (Prologue & Puzzle Intro Drama)
+             ============================================================ -->
+        <section id="view-story" class="view-pane view-story" aria-labelledby="story-chapter-title">
+          <div class="story-header">
+            <span id="story-chapter-tag" class="wax-badge">プロローグ</span>
+            <h2 id="story-chapter-title" class="serif-title">まっくろな石炭の怪事件</h2>
+          </div>
+
+          <!-- Illustrated Victorian Winter Street Vignette -->
+          <div class="story-vignette" aria-hidden="true">
+            <svg viewBox="0 0 840 210" class="vignette-svg" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#182238"/>
+                  <stop offset="65%" stop-color="#2b3554"/>
+                  <stop offset="100%" stop-color="#4e4047"/>
+                </linearGradient>
+                <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#ffe49e" stop-opacity="0.85"/>
+                  <stop offset="100%" stop-color="#ffe49e" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <rect width="840" height="210" fill="url(#skyGrad)"/>
+              <!-- Crescent Moon -->
+              <circle cx="710" cy="46" r="22" fill="#f9e6b3"/>
+              <circle cx="720" cy="40" r="19" fill="#1d2840"/>
+              <!-- Distant Victorian Rooftops -->
+              <path d="M0 160 L55 110 L110 160 L150 160 L195 100 L245 160 L340 160 L375 125 L415 160 L570 160 L620 96 L675 160 L740 120 L840 160 L840 210 L0 210 Z" fill="#1a1824"/>
+              <!-- Warm Glowing Windows -->
+              <rect x="46" y="138" width="14" height="16" rx="2" fill="#f7c868" opacity="0.88"/>
+              <rect x="186" y="128" width="16" height="18" rx="2" fill="#f7c868" opacity="0.82"/>
+              <rect x="612" y="126" width="18" height="20" rx="2" fill="#f7c868" opacity="0.9"/>
+              <!-- Snowy Hills & Cobblestone Path -->
+              <path d="M0 172 Q220 148 420 170 T840 162 L840 210 L0 210 Z" fill="#e6dcc6"/>
+              <path d="M0 185 Q260 166 520 186 T840 178 L840 210 L0 210 Z" fill="#f4ebd9"/>
+              <!-- Victorian Street Lamps -->
+              <circle cx="290" cy="116" r="42" fill="url(#lampGlow)"/>
+              <rect x="288" y="118" width="4" height="58" fill="#2b211b"/>
+              <rect x="283" y="110" width="14" height="12" rx="2" fill="#ffe6a3"/>
+              <circle cx="545" cy="118" r="42" fill="url(#lampGlow)"/>
+              <rect x="543" y="120" width="4" height="56" fill="#2b211b"/>
+              <rect x="538" y="112" width="14" height="12" rx="2" fill="#ffe6a3"/>
+              <!-- Pine Trees -->
+              <polygon points="420,92 396,144 444,144" fill="#1c4034"/>
+              <polygon points="420,112 390,168 450,168" fill="#163329"/>
+              <path d="M420 92 L408 118 Q420 123 432 118 Z" fill="#f4ebd9"/>
+            </svg>
+            <div class="vignette-caption" id="story-progress-dots" aria-hidden="true"></div>
+          </div>
+
+          <!-- Dialogue Card with Expressive Portrait -->
+          <div class="dialogue-stage">
+            <div class="portrait-frame" id="story-portrait" aria-hidden="true"></div>
+            <div class="dialogue-box">
+              <div class="dialogue-speaker" id="story-speaker">ユウタ</div>
+              <p class="dialogue-text" id="story-text"></p>
+              <div class="dialogue-actions">
+                <button type="button" id="btn-story-skip" class="btn-sepia">スキップ ⏭</button>
+                <button type="button" id="btn-story-next" class="btn-wax">次へ ▶</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             VIEW 2: PUZZLE INTRO CUT-IN BANNER
+             ============================================================ -->
+        <section id="view-intro-banner" class="view-pane view-intro-banner" hidden aria-labelledby="banner-title">
+          <div class="intro-crest-card">
+            <p class="intro-overline">MYSTERY LETTER</p>
+            <div class="intro-number-ribbon" id="banner-number">ナゾ 001</div>
+            <h2 id="banner-title" class="intro-title">双子の鍵と雪の夜道</h2>
+            <p id="banner-subtitle" class="intro-subtitle">共通鍵暗号のひらめき</p>
+            <div class="intro-medallion">
+              <span class="medallion-label">最大</span>
+              <strong id="banner-coins" class="medallion-value">30</strong>
+              <span class="medallion-unit">コイン</span>
+            </div>
+            <button type="button" id="btn-start-puzzle" class="btn-wax btn-wax--large">
+              ナゾに挑む ▶
+            </button>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             VIEW 3: PUZZLE DESK (Strategy Timeline Workspace)
+             ============================================================ -->
+        <section id="view-desk" class="view-pane view-desk" hidden aria-labelledby="desk-title">
+          <!-- Desk Header Bar -->
+          <div class="desk-topbar">
+            <div class="desk-title-block">
+              <span id="desk-number" class="wax-badge">ナゾ 001</span>
+              <h2 id="desk-title" class="serif-title">双子の鍵と雪の夜道</h2>
+            </div>
+
+            <div class="desk-meta-controls">
+              <div class="desk-coin-hint-group">
+                <span class="coin-meter" id="desk-coin-meter">
+                  🪙 <strong id="desk-coins">30</strong> / <span id="desk-max-coins">30</span> コイン
+                </span>
+                <div class="hint-btn-group" role="group" aria-label="ひらめきヒント">
+                  <button type="button" class="hint-coin-btn" data-hint-idx="0">💡 ヒント1</button>
+                  <button type="button" class="hint-coin-btn" data-hint-idx="1">💡 ヒント2</button>
+                  <button type="button" class="hint-coin-btn" data-hint-idx="2">💡 ヒント3</button>
+                </div>
+              </div>
+              <button type="button" id="btn-reread-story" class="btn-sepia btn-sepia--sm">
+                📖 事件を見る
+              </button>
+            </div>
+          </div>
+
+          <!-- Opened Hint Drawer (Full-Width Clean Parchment Strip below Topbar) -->
+          <div id="hint-drawer" class="hint-drawer" hidden>
+            <p id="hint-drawer-text" class="hint-drawer-text"></p>
+            <button type="button" id="btn-hint-close" class="hint-drawer-close" aria-label="ヒントを閉じる">✕</button>
+          </div>
+
+          <!-- Upper Parchment Row: Clue/Constraints + Situation Map -->
+          <div class="clue-grid">
+            <article class="clue-sheet" aria-label="ナゾの問題文">
+              <h3 class="sheet-heading">📜 問題</h3>
+              <p id="desk-prompt" class="clue-prompt"></p>
+              <ul id="desk-constraints" class="constraint-list" role="list"></ul>
+            </article>
+
+            <aside class="eve-dossier-card" aria-label="悪意のある第三者（イヴ）の情報">
+              <div class="eve-dossier-header">
+                <h3 class="sheet-heading">😈 悪意のある第三者（イヴ）</h3>
+                <div id="eve-level-badge" class="eve-level-badge eve-level-badge--1">
+                  <strong id="eve-level-num" class="eve-level-num">Lv.1</strong>
+                  <span id="eve-level-title" class="eve-level-title">雪道の見張り番</span>
+                </div>
+              </div>
+
+              <div class="eve-dossier-body">
+                <div id="eve-mini-portrait" class="eve-mini-portrait" aria-hidden="true"></div>
+                <p id="eve-quote-text" class="eve-quote-text"></p>
+              </div>
+
+              <div class="eve-skills-box" aria-label="イヴの必殺技">
+                <span class="eve-skills-label">💥 必殺技</span>
+                <ul id="eve-skills-list" class="eve-skills-list" role="list"></ul>
+              </div>
+            </aside>
+          </div>
+
+          <!-- Center: Strategy Timeline Slots -->
+          <section class="timeline-board" aria-label="作戦タイムライン">
+            <div class="timeline-header">
+              <h3 class="sheet-heading">🕰️ 作戦タイムライン（順番にカードを並べよう）</h3>
+              <button type="button" id="btn-clear-timeline" class="btn-link-ink">↺ すべて戻す</button>
+            </div>
+
+            <div id="timeline-slots" class="timeline-slots" role="list"></div>
+
+            <div class="judge-bar">
+              <p id="judge-readiness" class="judge-readiness">あと 5 手選ぼう</p>
+              <button type="button" id="btn-judge" class="btn-wax btn-wax--judge" disabled>
+                <span aria-hidden="true">🔍</span>
+                <span>解明！（作戦を実行）</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Bottom: Hand of Cryptographic Action Cards Grouped by House -->
+          <section class="hand-board" aria-label="行動カードの手札">
+            <div class="hand-header">
+              <h3 class="sheet-heading">🃏 行動カード（クリック または ドラッグでタイムラインへ）</h3>
+              <span class="hand-tip">※ ワナのカードも混ざっています！</span>
+            </div>
+            <div id="card-hand" class="hand-houses-grid">
+              <div class="hand-house-panel hand-house-panel--child" aria-label="ユウタのおうちの行動カード">
+                <div class="hand-house-header">
+                  <h4 class="hand-house-title">🏠 ユウタのおうち</h4>
+                  <div id="hand-child-keys" class="map-key-tags"></div>
+                </div>
+                <div id="hand-child-cards" class="hand-house-cards"></div>
+              </div>
+
+              <div class="hand-house-panel hand-house-panel--santa" aria-label="サンタのおうちの行動カード">
+                <div class="hand-house-header">
+                  <h4 class="hand-house-title">🎅 サンタのおうち</h4>
+                  <div id="hand-santa-keys" class="map-key-tags"></div>
+                </div>
+                <div id="hand-santa-cards" class="hand-house-cards"></div>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- ============================================================
+             VIEW 4: VERIFICATION THEATER (Suspenseful Strategy Replay!)
+             ============================================================ -->
+        <section id="view-theater" class="view-pane view-theater" hidden aria-labelledby="theater-heading">
+          <div class="theater-header">
+            <span class="wax-badge">🔍 作戦検証中…</span>
+            <h2 id="theater-heading" class="serif-title">さあ、キミの作戦はうまくいくか…？</h2>
+          </div>
+
+          <!-- Animated Snow Road Mini-Theater (Real Character Portraits!) -->
+          <div class="theater-map" aria-hidden="true">
+            <div class="theater-actor theater-actor--child">
+              <div id="theater-portrait-child" class="theater-actor-icon"></div>
+              <span>ユウタ</span>
+            </div>
+            <div class="theater-actor theater-actor--eve" id="theater-eve">
+              <div id="theater-portrait-eve" class="theater-actor-icon"></div>
+              <span>イヴ</span>
+              <div id="theater-eve-items" class="theater-eve-items" hidden aria-label="イヴの手元にあるコピー鍵"></div>
+            </div>
+            <div class="theater-actor theater-actor--santa">
+              <div id="theater-portrait-santa" class="theater-actor-icon"></div>
+              <span>サンタさん</span>
+            </div>
+            <div class="theater-road-line"></div>
+            <div id="theater-packet" class="theater-packet" hidden>✉️</div>
+          </div>
+
+          <!-- Strategy Timeline Mirror (Maps Your Exact Plan to Live Results!) -->
+          <div id="theater-timeline" class="theater-timeline" role="list" aria-label="実行中の作戦タイムライン"></div>
+
+          <!-- Active Beat Spotlight -->
+          <div id="theater-spotlight" class="theater-spotlight">
+            <div class="spotlight-step-row">
+              <span id="spotlight-step-badge" class="spotlight-step-badge">第1手</span>
+              <span id="spotlight-actor" class="spotlight-actor">準備</span>
+            </div>
+            <h3 id="spotlight-headline" class="spotlight-headline">作戦を開始します…</h3>
+            <p id="spotlight-detail" class="spotlight-detail"></p>
+          </div>
+
+          <!-- Beat Log Strip -->
+          <ol id="theater-log" class="theater-log"></ol>
+
+          <!-- Manual Step-by-Step Playback Controls -->
+          <div class="theater-step-controls" aria-label="検証ステップ操作">
+            <div id="theater-dots" class="theater-dots" aria-hidden="true"></div>
+            <div class="theater-btn-row">
+              <button type="button" id="btn-theater-prev" class="btn-sepia">
+                <span aria-hidden="true">◀</span>
+                <span>戻る</span>
+              </button>
+              <button type="button" id="btn-theater-next" class="btn-wax">
+                <span id="btn-theater-next-label">次へ</span>
+                <span id="btn-theater-next-arrow" aria-hidden="true">▶</span>
+              </button>
+            </div>
+            <button type="button" id="btn-theater-back" class="btn-link-ink">
+              ✕ 作戦画面に戻る
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Result Modal Dialog ("ナゾ解明！！" or "ざんねん…") -->
+  <dialog id="result-dialog" class="result-dialog" closedby="any" aria-labelledby="result-dialog-title">
+    <div class="result-dialog-inner" id="result-dialog-inner">
+      <div id="result-burst" class="result-burst" aria-hidden="true">✨🎅🎄✨</div>
+      <p id="result-stamp" class="result-stamp">ナゾ解明！！</p>
+      <h2 id="result-dialog-title" class="result-dialog-title">見事じゃ！</h2>
+
+      <div id="result-coin-box" class="result-coin-box" hidden>
+        <span>獲得コイン</span>
+        <strong id="result-coin-gain">+30</strong>
+      </div>
+
+      <div id="result-explanation" class="result-explanation"></div>
+
+      <div id="result-teaser" class="result-teaser" hidden></div>
+
+      <form method="dialog" class="result-dialog-actions" id="result-dialog-actions"></form>
+    </div>
+  </dialog>
+
+  <!-- Hint Unlock Confirmation Modal Dialog -->
+  <dialog id="hint-confirm-dialog" class="result-dialog hint-confirm-dialog" closedby="any" aria-labelledby="hint-confirm-title">
+    <div class="result-dialog-inner">
+      <div class="hint-confirm-icon" aria-hidden="true">💡🪙</div>
+      <h2 id="hint-confirm-title" class="result-dialog-title">ヒント1 を開きますか？</h2>
+      <p id="hint-confirm-text" class="hint-confirm-text">
+        獲得予定コインを 5 枚使ってヒントを開きます。
+      </p>
+      <form method="dialog" class="result-dialog-actions">
+        <button type="submit" value="cancel" class="btn-sepia">やめる</button>
+        <button type="submit" value="confirm" class="btn-wax" autofocus>5コイン使って開く</button>
+      </form>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
